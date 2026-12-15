@@ -38,9 +38,12 @@ posters go silent. Payout Tavern puts that whole workflow in one Gno realm:
 | Deployer / poster | `g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx` |
 | Demo hunter | `g1ljurf64rwfxqw000440ndmyuc4xstlxyzeulxy` |
 | Tx log | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Deploy tx | `06K8Q1NPbj8AVjeeDsnTPikPVkGIgHvU1q861yfrShM=` (height 1,874,334) |
+| Demo bounty | #1 "Edit my launch clip", 2 GNOT at 50/30/20, 20% collaborator split, scores 90/100/60 — settled on chain |
+| Demo result | Paid out 1.74 GNOT (hunter 1.392 + collaborator 0.348), refunded 0.26 GNOT, locked escrow back to 0, hunter reputation 250 points |
 
-> Deployment status is recorded honestly in `docs/DEPLOYMENT.md` — deploy
-> tx hash, demo-flow txs and balances land there as they happen on chain.
+> Deployed and demo-settled on Onyx on 2026-12-15; full tx log with all
+> 10 hashes (deploy + 9 demo calls) is in `docs/DEPLOYMENT.md`.
 
 ## How it works
 

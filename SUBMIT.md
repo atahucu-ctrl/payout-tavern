@@ -79,7 +79,14 @@ https://onyx.testnets.gno.land/r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx/payout
 
 **Demo video** — `TODO after step 5: YouTube link`
 
-**Deploy tx** — `TODO after step 2: hash from docs/DEPLOYMENT.md`
+**Deploy tx**
+
+```
+06K8Q1NPbj8AVjeeDsnTPikPVkGIgHvU1q861yfrShM= (Onyx height 1,874,334)
+Demo flow settled 15 Dec 2026: CreateBounty sFj5tuWfmbyW9a6I/DSBdOQq4X5lAPKKf1Zz/b53oHw=,
+final Review LWzasprZRQMvbUZjY2o2rDTAVpWEcmaw7wv5hukZjnw= — paid 1.74 GNOT,
+refunded 0.26, hunter 250 points. All 10 tx hashes in docs/DEPLOYMENT.md.
+```
 
 **Tech / tags**
 
@@ -90,11 +97,10 @@ Gno, Gno.land, Onyx testnet, realm, escrow, bounties, creator economy, reputatio
 ## Risks / honest status at handoff (15 Dec 2026)
 
 - Realm code, tests (13/13), scripts, README, video: done and verified locally.
-- On-chain deploy + demo flow: blocked only on faucet reCAPTCHA (browser
-  step) — keys, simulate path and RPC proxy are ready; simulate reached
-  chain and failed solely on unfunded account.
-- Package enablement on Onyx can lag addpkg by seconds–minutes; verify
-  gnoweb render before submitting, check gpas if refused.
+- DONE 15 Dec 2026: faucet funded 100 GNOT each, deploy tx
+  `06K8Q1NPbj8AVjeeDsnTPikPVkGIgHvU1q861yfrShM=`, demo flow 9/9 txs settled,
+  board/bounty/1/leaderboard render HTTP 200 with hunter at 250 points.
+  Remaining parent steps: public repo push, video upload, DoraHacks submit.
 - A realm cannot be redeployed at the same path: do not edit realm code
   after deploy without bumping the package name (e.g. `payouttavern2`)
   and updating every link.
