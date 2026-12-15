@@ -1,0 +1,9 @@
+.keys/
+.tmp/
+.gnoroot/
+p/
+r/
+gnowork.toml
+.tmp-faucet.html
+__pycache__/
+demo/.work/
