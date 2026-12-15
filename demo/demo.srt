@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:15,863
+Creator work is not one payment. It is draft, revision, publish — graded, split with an editor, and sometimes the poster goes silent. Payout Tavern puts that whole workflow in one Gno realm.
+
+2
+00:00:15,863 --> 00:00:25,583
+A poster locks GNOT across weighted milestones. A hunter claims the job and submits proof for each milestone, in order.
+
+3
+00:00:25,583 --> 00:00:41,232
+The poster scores every proof from zero to one hundred. A pass pays that percentage of the milestone, and the unearned remainder refunds in the same transaction. A fail rejects the proof, up to three rounds.
+
+4
+00:00:41,232 --> 00:00:56,448
+The hunter can split every payout with a collaborator, like an editor or thumbnail artist. And if the poster never reviews, anyone can auto-release the full milestone after the review window. Silence pays.
+
+5
+00:00:56,448 --> 00:01:10,872
+Every settled milestone writes portable on-chain reputation: points, earnings, and completed bounties, rendered as a leaderboard anyone can read, and any realm can compose with.
+
+6
+00:01:10,872 --> 00:01:26,232
+Thirteen tests pass, including end-to-end escrow filetests with exact balances. The payment guard follows the documented Gno pattern, and the realm verifies its real balance covers every locked coin.
+
+7
+00:01:26,232 --> 00:01:35,616
+Payout Tavern is live on the Onyx testnet. Post a bounty, claim it, get scored, and get paid. Cheers.
