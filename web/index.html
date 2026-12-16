@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payout Tavern — milestone escrow for creator bounties on Gno.land</title>
+<meta name="description" content="Weighted milestone escrow on Gno.land: proof-score payouts, collaborator splits, auto-release on silent posters, portable hunter reputation. Play the exact lifecycle in your browser, then verify it on chain.">
+<style>
+:root{--bg:#171008;--panel:#241708;--panel2:#2e1d0a;--ink:#f5e6c8;--muted:#c9a86a;--amber:#ffb43a;--green:#7ee08a;--red:#ff7a6b;--line:#4a3312}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:2.2rem;margin:.2em 0}h2{margin-top:2em;color:var(--amber)}
+a{color:var(--amber)}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{font-size:1.5rem;display:block;color:var(--amber)}
+button{background:var(--amber);color:#241708;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;margin:3px}
+button.secondary{background:transparent;color:var(--amber);border:1px solid var(--amber)}
+button:disabled{opacity:.35;cursor:not-allowed}
+input,select{background:#120b04;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+label{font-size:.85rem;color:var(--muted);display:block;margin:8px 0 3px}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:7px;text-align:left}
+code,pre{background:#120b04;border:1px solid var(--line);border-radius:8px;padding:2px 6px;overflow-x:auto}
+pre{padding:12px;white-space:pre-wrap;word-break:break-all}
+.badge{display:inline-block;border-radius:999px;padding:2px 11px;font-weight:700;font-size:.85rem}
+.ok{background:#173d1d;color:var(--green)}.warn{background:#4a2c07;color:var(--amber)}.bad{background:#4a1710;color:var(--red)}
+.bar{height:14px;background:#120b04;border:1px solid var(--line);border-radius:7px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}.paid{background:var(--green)}.ref{background:var(--red)}.lock{background:var(--amber)}
+#log{max-height:190px;overflow:auto;font-size:.9rem}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="muted">🍺 Gnome Tavern Hackathon · Gno.land · no wallet needed on this page</p>
+<h1>Payout Tavern</h1>
+<p><strong>Milestone escrow for creator bounties.</strong> A clip job is draft →
+revision → publish, graded on quality, split with an editor, and sometimes the
+poster goes silent. One Gno realm holds the whole workflow: weighted milestones,
+proof-score payouts, collaborator splits, auto-release when the poster stays
+silent, and portable hunter reputation.</p>
+<p>
+<a href="https://onyx.testnets.gno.land/r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx/payouttavern">Live board (Onyx gnoweb)</a> ·
+<a href="https://onyx.testnets.gno.land/r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx/payouttavern:bounty/1">Settled bounty #1</a> ·
+<a href="https://onyx.testnets.gno.land/r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx/payouttavern:leaderboard">Leaderboard</a> ·
+<a href="https://github.com/atahucu-ctrl/payout-tavern">Source + tests</a>
+</p>
+
+<div class="grid" aria-label="Chain status">
+<div class="stat"><span class="muted">Onyx testnet height</span><b id="onyxHeight">…</b><span class="muted" id="onyxTime">querying RPC</span></div>
+<div class="stat"><span class="muted">Realm escrow settled on Onyx</span><b>1.74 GNOT</b><span class="muted">paid of 2 locked · 0.26 refunded · hunter 250 pts (15 Dec 2026)</span></div>
+<div class="stat"><span class="muted">Mainnet (gnoland-1)</span><b id="mainnetState">…</b><span class="muted" id="mainnetNote">checking deployer account</span></div>
+</div>
+
+<h2>Play the exact lifecycle — no wallet, no coins</h2>
+<p class="muted">This simulator mirrors the realm's formulas line for line
+(BigInt ugnot, integer division, dust to the last milestone). Every step
+re-checks the conservation invariant <code>paid + refunded + locked = total</code>.
+The same code is property-tested over 2,000 randomized lifecycles in
+<code>web/sim.test.mjs</code>.</p>
+
+<div class="card">
+<div class="grid">
+<div><label for="total">Bounty total (GNOT)</label><input id="total" type="number" step="0.01" min="0.01" value="2"></div>
+<div><label for="weights">Milestone weights %</label><input id="weights" value="50,30,20"></div>
+<div><label for="titles">Milestone titles</label><input id="titles" value="Draft,Revision,Publish"></div>
+<div><label for="split">Collaborator split % (max 50)</label><input id="split" type="number" min="0" max="50" value="20"></div>
+<div><label for="score">Review score 0–100 (pass ≥ 60)</label><input id="score" type="number" min="0" max="100" value="90"></div>
+</div>
+<p>
+<button id="btnNew">🍺 Post bounty (lock escrow)</button>
+<button id="btnClaim" class="secondary">Claim as hunter</button>
+<button id="btnSplit" class="secondary">Set split</button>
+<button id="btnProof" class="secondary">Submit proof</button>
+<button id="btnReview" class="secondary">Review with score</button>
+<button id="btnAuto" class="secondary">Poster silent → auto-release</button>
+<button id="btnCancel" class="secondary">Cancel (unclaimed)</button>
+<button id="btnReclaim" class="secondary">Reclaim after deadline</button>
+</p>
+<p class="muted">Scenario presets:
+<button class="secondary" data-preset="demo">Settled demo 90/100/60</button>
+<button class="secondary" data-preset="silent">Silent poster</button>
+<button class="secondary" data-preset="reject">3 rejections</button>
+<button class="secondary" data-preset="dust">Odd-ugnot dust</button>
+</p>
+<p><span id="invariant" class="badge warn">invariant: post a bounty to start</span>
+<span id="statusLine" class="muted"></span></p>
+<div class="bar" role="img" aria-label="Escrow split bar"><i class="paid" id="barPaid" style="width:0%"></i><i class="ref" id="barRef" style="width:0%"></i><i class="lock" id="barLock" style="width:100%"></i></div>
+<p class="muted" id="moneyLine"></p>
+<table id="msTable"><thead><tr><th>Milestone</th><th>Weight</th><th>Locked</th><th>Status</th><th>Score</th><th>Rounds</th><th>Paid</th></tr></thead><tbody></tbody></table>
+<p id="repLine" class="muted"></p>
+<h3>Step log</h3><div id="log" aria-live="polite"></div>
+<h3>Do it for real — gnokey command for the last step</h3>
+<pre id="cmd">Post a bounty above and the exact gnokey call appears here.</pre>
+</div>
+
+<h2>Judge path (30 seconds)</h2>
+<ol>
+<li>Click <strong>Settled demo 90/100/60</strong> — watch 2 GNOT settle to
+hunter 1.392 + collaborator 0.348 + refund 0.26, reputation 250 points.
+That is bounty #1 on Onyx, tx by tx in
+<a href="https://github.com/atahucu-ctrl/payout-tavern/blob/main/docs/DEPLOYMENT.md">docs/DEPLOYMENT.md</a>.</li>
+<li>Open the <a href="https://onyx.testnets.gno.land/r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx/payouttavern:leaderboard">gnoweb leaderboard</a> — same 250 points, no wallet.</li>
+<li>Try to break it: score 10 three times, go silent, cancel, reclaim with a
+waiting proof. Funds cannot be trapped and delivered work cannot be reclaimed.</li>
+</ol>
+
+<h2>Why a realm, not a backend</h2>
+<p>The board, bounty pages and leaderboard are the realm's own
+<code>Render()</code> on gnoweb — no indexer, no frontend server to trust.
+Reputation (<code>ReputationOf</code> / <code>Leaderboard</code>) is readable
+by any other realm, so a hunter's record is portable infrastructure, not a
+row in our database. Security follows the documented Gno payment pattern
+(direct user call + <code>OriginSend</code> check, balance-covers-escrow
+assertion, checks-effects-interactions, markdown sanitizer on all user text).
+13/13 realm tests + 7/7 simulator tests (incl. 2,000 randomized lifecycles).</p>
+<p class="muted">Honest limits: escrow is ugnot-only, review is poster-scored
+(no dispute jurors yet — roadmap), and mainnet deployment follows the
+hackathon's GNOT batch to the testnet deployer address. Demo data on Onyx is
+ours, labelled as such; no organic usage is claimed.</p>
+</main>
+<script src="sim.js"></script>
+<script>
+"use strict";
+const sim = window.PayoutTavernSim;
+const PKG = "gno.land/r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx/payouttavern";
+const DEPLOYER = "g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx";
+let b = null;
+const $ = (id) => document.getElementById(id);
+
+function cmd(func, args, send) {
+  return "gnokey maketx call -pkgpath " + PKG + " -func " + func +
+    args.map(a => " -args " + JSON.stringify(String(a))).join("") +
+    (send ? " -send " + send + "ugnot" : "") +
+    " -gas-fee 20000ugnot -gas-wanted 10000000 -chainid onyx-1" +
+    " -remote https://rpc.onyx.testnets.gno.land:443 <your-key>";
+}
+function render(lastCmd) {
+  if (!b) return;
+  try {
+    sim.checkInvariant(b);
+    $("invariant").className = "badge ok";
+    $("invariant").textContent = "✓ invariant paid + refunded + locked = " + sim.gnot(b.total);
+  } catch (e) {
+    $("invariant").className = "badge bad";
+    $("invariant").textContent = "✗ " + e.message;
+  }
+  $("statusLine").textContent = " status: " + b.status +
+    (b.status === "claimed" ? " · milestone " + (b.current + 1) + "/" + b.milestones.length : "");
+  const pct = (v) => Number(v * 10000n / b.total) / 100 + "%";
+  $("barPaid").style.width = pct(b.paidOut);
+  $("barRef").style.width = pct(b.refunded);
+  $("barLock").style.width = pct(b.locked);
+  $("moneyLine").textContent = "Paid " + sim.gnot(b.paidOut) +
+    " (hunter " + sim.gnot(b.hunterPaid) + " + collaborator " + sim.gnot(b.collabPaid) +
+    ") · refunded " + sim.gnot(b.refunded) + " · still locked " + sim.gnot(b.locked);
+  $("msTable").querySelector("tbody").innerHTML = b.milestones.map(m =>
+    "<tr><td>" + m.title + "</td><td>" + m.weight + "%</td><td>" + sim.gnot(m.amount) +
+    "</td><td>" + m.status + "</td><td>" + (m.score < 0 ? "—" : m.score) +
+    "</td><td>" + m.rounds + "/3</td><td>" + sim.gnot(m.paid) + "</td></tr>").join("");
+  $("repLine").textContent = "Hunter reputation: " + b.reputation.points + " points · earned " +
+    sim.gnot(b.reputation.earned) + " · " + b.reputation.milestonesPaid +
+    " milestones paid · " + b.reputation.bountiesDone + " bounties done" +
+    (b.collabEarned > 0n ? " · collaborator earned " + sim.gnot(b.collabEarned) : "");
+  $("log").innerHTML = b.log.map(l => "<div>· " + l + "</div>").join("");
+  $("log").scrollTop = $("log").scrollHeight;
+  if (lastCmd) $("cmd").textContent = lastCmd;
+}
+function act(fn, lastCmd) {
+  try { fn(); render(lastCmd); }
+  catch (e) {
+    $("invariant").className = "badge bad";
+    $("invariant").textContent = "realm would panic: " + e.message;
+  }
+}
+function post() {
+  const total = BigInt(Math.round(Number($("total").value) * 1e6));
+  b = sim.createBounty(total, $("weights").value, $("titles").value);
+  render(cmd("CreateBounty", ["Edit my launch clip", "30s vertical, captions",
+    $("weights").value, $("titles").value, 100000, 20000], total.toString()));
+}
+$("btnNew").onclick = () => act(post);
+$("btnClaim").onclick = () => act(() => sim.claim(b), cmd("ClaimBounty", [1]));
+$("btnSplit").onclick = () => act(() => sim.setSplit(b, Math.round(Number($("split").value) * 100)),
+  cmd("SetSplit", [1, "g1uv3e5zqv4u2uxjyqnwruuqgjkt3s9u7a9cz5ge", Math.round(Number($("split").value) * 100)]));
+$("btnProof").onclick = () => act(() => sim.submitProof(b, "sha256:demo-proof"), cmd("SubmitProof", [1, "sha256:demo-proof"]));
+$("btnReview").onclick = () => act(() => sim.review(b, Number($("score").value)), cmd("Review", [1, Number($("score").value)]));
+$("btnAuto").onclick = () => act(() => sim.autoRelease(b), cmd("AutoRelease", [1]));
+$("btnCancel").onclick = () => act(() => sim.cancel(b), cmd("CancelBounty", [1]));
+$("btnReclaim").onclick = () => act(() => sim.reclaimExpired(b), cmd("ReclaimExpired", [1]));
+
+document.querySelectorAll("[data-preset]").forEach(btn => btn.onclick = () => act(() => {
+  const p = btn.dataset.preset;
+  if (p === "demo") {
+    $("total").value = 2; $("weights").value = "50,30,20"; $("titles").value = "Draft,Revision,Publish"; $("split").value = 20;
+    post(); sim.claim(b); sim.setSplit(b, 2000);
+    [90, 100, 60].forEach(s => { sim.submitProof(b, "sha256:demo"); sim.review(b, s); });
+  } else if (p === "silent") {
+    $("total").value = 1; $("weights").value = "60,40"; $("titles").value = "Draft,Publish"; $("split").value = 0;
+    post(); sim.claim(b); sim.submitProof(b, "sha256:draft"); sim.autoRelease(b);
+  } else if (p === "reject") {
+    $("total").value = 1; $("weights").value = "50,50"; $("titles").value = "Draft,Publish"; $("split").value = 10;
+    post(); sim.claim(b); sim.setSplit(b, 1000);
+    for (let i = 0; i < 3; i++) { sim.submitProof(b, "sha256:weak"); sim.review(b, 10); }
+  } else if (p === "dust") {
+    $("total").value = 0.010001; $("weights").value = "33,33,34"; $("titles").value = "A,B,C"; $("split").value = 33;
+    post(); sim.claim(b); sim.setSplit(b, 3300);
+    [61, 77, 99].forEach(s => { sim.submitProof(b, "sha256:dust"); sim.review(b, s); });
+  }
+}));
+
+// Live chain status straight from the public RPCs (CORS-open, read-only).
+async function rpc(url, method, params) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  return (await r.json()).result;
+}
+(async () => {
+  try {
+    const s = await rpc("https://rpc.onyx.testnets.gno.land", "status", {});
+    $("onyxHeight").textContent = Number(s.sync_info.latest_block_height).toLocaleString();
+    $("onyxTime").textContent = "block time " + s.sync_info.latest_block_time;
+  } catch (e) { $("onyxHeight").textContent = "RPC unreachable"; }
+  try {
+    const q = await rpc("https://rpc.gno.land", "abci_query",
+      { path: "bank/balances/" + DEPLOYER, data: "" });
+    const data = q.response.ResponseBase.Data;
+    const bal = data ? atob(data) : '""';
+    if (bal === '""' || bal === "") {
+      $("mainnetState").textContent = "awaiting GNOT batch";
+      $("mainnetNote").textContent = "deployer has no mainnet account yet — deploy script is ready to fire (scripts/deploy-mainnet.sh)";
+    } else {
+      $("mainnetState").textContent = bal.replace(/"/g, "");
+      $("mainnetNote").textContent = "deployer funded on mainnet";
+    }
+  } catch (e) { $("mainnetState").textContent = "RPC unreachable"; }
+})();
+post();
+</script>
+</body>
+</html>

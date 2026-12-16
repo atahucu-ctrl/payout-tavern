@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  web-simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Simulator scenario + property tests (2000 randomized lifecycles)
+        run: node --test web/sim.test.mjs
+      - name: Shell scripts parse
+        run: bash -n scripts/common.sh scripts/deploy.sh scripts/demo-flow.sh scripts/deploy-mainnet.sh
+  realm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Gno toolchain
+        run: curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh
+      - name: GNOROOT + workspace links for filetests
+        run: |
+          git clone --depth 1 --branch v1.9.0 https://github.com/gnolang/gno.git .gnoroot
+          mkdir -p p/nt/markdown/sanitize r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx
+          cp -r .gnoroot/examples/gno.land/p/nt/markdown/sanitize/v0 p/nt/markdown/sanitize/v0
+          ln -s ../../payouttavern r/g1wkuslr4ejf20epqffd902zgnj8aw8d4ht6gdrx/payouttavern
+          touch gnowork.toml
+      - name: Realm tests (13/13)
+        env:
+          GNOROOT: ${{ github.workspace }}/.gnoroot
+        run: |
+          export PATH="$HOME/.gno/bin:$PATH"
+          gno test -v ./payouttavern/...

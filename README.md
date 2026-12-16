@@ -2,6 +2,15 @@
 
 **Gnome Tavern Hackathon (DoraHacks)** · Onyx testnet (`onyx-1`) · realm + gnoweb board + reputation
 
+> **Judge path (30s, no wallet):** play the exact escrow lifecycle in the
+> browser — [web app](https://atahucu-ctrl.github.io/payout-tavern/)
+> (simulator mirrors the realm's BigInt math, conservation invariant
+> checked every step, 2,000 randomized lifecycles property-tested) — then
+> verify the same settled flow on chain at the board below.
+> [docs/JUDGE.md](docs/JUDGE.md) · [SECURITY.md](SECURITY.md) ·
+> [docs/MAINNET.md](docs/MAINNET.md) (mainnet deploy runbook; organizer
+> GNOT batch pending as of 16 Dec, script ready to fire)
+
 Creator work is not one payment. A clip job is *draft → revision → publish*,
 an editor and a thumbnail artist split the money, quality is graded, and
 posters go silent. Payout Tavern puts that whole workflow in one Gno realm:
@@ -168,6 +177,9 @@ gnokey maketx call \
 | `docs/DEPLOYMENT.md` | on-chain evidence: txs, balances, URLs |
 | `SUBMIT.md` | DoraHacks submission text |
 | `demo/` | demo video + script + subtitles |
+| `web/` | browser lifecycle simulator (exact realm mirror) + property tests |
+| `scripts/deploy-mainnet.sh` | mainnet deploy runbook (fires when organizer GNOT lands) |
+| `SECURITY.md`, `docs/JUDGE.md`, `docs/MAINNET.md` | threat model, judge path, mainnet status |
 
 ## Why this, why Gno
 
